@@ -4,6 +4,8 @@ Talk to the **Claude Code** CLI on Windows, and hear its replies read aloud.
 
 > CLIVoice is an independent community project that works with Claude Code. It is not made, supported or endorsed by Anthropic.
 
+📖 **[Full user manual](MANUAL.md)**: setup, every command, tips and troubleshooting.
+
 ## What it does
 
 | Command | Short | What it does |
