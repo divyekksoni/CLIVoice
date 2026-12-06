@@ -62,10 +62,10 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 Try these four commands in order:
 
 ```powershell
-"Hello, CLIVoice is working" | say      # 1. you hear this
+"Hello, CLIVoice is working" | voicesay      # 1. you hear this
 Read-ClaudeVoice                        # 2. speak a sentence, end with "send it"
-cv                                      # 3. voice chat with Claude
-voice on                                # 4. read replies aloud in normal claude sessions
+voicechat                                      # 3. voice chat with Claude
+voiceread on                                # 4. read replies aloud in normal claude sessions
 ```
 
 Important: anything in quotes that you're told to *say* to CLIVoice means **speak it into the microphone**, not type it.
@@ -76,51 +76,51 @@ Important: anything in quotes that you're told to *say* to CLIVoice means **spea
 
 | Command | Short | What it does |
 |---|---|---|
-| `Start-ClaudeVoice` | `cv` | Hands-free voice chat with Claude |
-| `Switch-VoiceTyping` | `mic` | Turns Windows voice typing on or off |
-| `Set-ClaudeSpeech on` / `off` / `uninstall` | `voice` | Reads replies aloud in normal `claude` sessions |
-| `Out-ClaudeSpeech` | `say` | Reads any text aloud |
-| `Stop-ClaudeSpeech` | `hush` | Stops speaking right away |
+| `Start-ClaudeVoice` | `voicechat` | Hands-free voice chat with Claude |
+| `Switch-VoiceTyping` | `voicetype` | Turns Windows voice typing on or off |
+| `Set-ClaudeSpeech on` / `off` / `uninstall` | `voiceread` | Reads replies aloud in normal `claude` sessions |
+| `Out-ClaudeSpeech` | `voicesay` | Reads any text aloud |
+| `Stop-ClaudeSpeech` | `voicestop` | Stops speaking right away |
 | `Read-ClaudeVoice` | | Listens once and returns what you said as text |
 
-### `cv`: voice chat
+### `voicechat`: voice chat
 
 ```powershell
-cv
-cv -Mute                                         # show replies without reading them aloud
-cv -SilenceSec 10                                # wait longer before deciding you've finished
-cv -ClaudeArgs '--permission-mode','acceptEdits' # let Claude edit files
-cv -ClaudeArgs '--model','sonnet'                # pass any Claude Code option
+voicechat
+voicechat -Mute                                         # show replies without reading them aloud
+voicechat -SilenceSec 10                                # wait longer before deciding you've finished
+voicechat -ClaudeArgs '--permission-mode','acceptEdits' # let Claude edit files
+voicechat -ClaudeArgs '--model','sonnet'                # pass any Claude Code option
 ```
 
 See [Voice chat in detail](#5-voice-chat-in-detail).
 
-### `mic`: dictation
+### `voicetype`: dictation
 
 ```powershell
-mic
+voicetype
 ```
 
-This opens the Windows voice typing bar. Whatever you say is typed into the window you're in. It works anywhere, including inside a normal `claude` session. Run `mic` again, or press **Win+H**, to close it.
+This opens the Windows voice typing bar. Whatever you say is typed into the window you're in. It works anywhere, including inside a normal `claude` session. Run `voicetype` again, or press **Win+H**, to close it.
 
-`mic` uses Windows' own voice typing, which is usually more accurate than `cv`'s built-in listener. If you prefer typing-style control, use `mic` inside `claude`.
+`voicetype` uses Windows' own voice typing, which is usually more accurate than `voicechat`'s built-in listener. If you prefer typing-style control, use `voicetype` inside `claude`.
 
-### `voice`: read replies aloud
+### `voiceread`: read replies aloud
 
 ```powershell
-voice on          # turn on (restart claude afterwards)
-voice off         # pause
-voice uninstall   # remove completely
+voiceread on          # turn on (restart claude afterwards)
+voiceread off         # pause
+voiceread uninstall   # remove completely
 ```
 
 See [Read-aloud in normal Claude sessions](#6-read-aloud-in-normal-claude-sessions).
 
-### `say`: speak any text
+### `voicesay`: speak any text
 
 ```powershell
-"Build finished" | say
-say "Tests passed" -Rate 3        # speed from -10 (slow) to 10 (fast); default 1
-Get-Content notes.txt | say -NoWait   # speak in the background and return immediately
+"Build finished" | voicesay
+voicesay "Tests passed" -Rate 3        # speed from -10 (slow) to 10 (fast); default 1
+Get-Content notes.txt | voicesay -NoWait   # speak in the background and return immediately
 ```
 
 Markdown symbols are removed before speaking, links are read as "link", and code blocks are skipped.
@@ -128,16 +128,16 @@ Markdown symbols are removed before speaking, links are read as "link", and code
 Handy pattern: get notified when a long command ends.
 
 ```powershell
-npm run build; "Build done" | say
+npm run build; "Build done" | voicesay
 ```
 
-### `hush`: stop speaking
+### `voicestop`: stop speaking
 
 ```powershell
-hush
+voicestop
 ```
 
-Stops anything being read in the background: `say -NoWait` and replies read by `voice on`.
+Stops anything being read in the background: `voicesay -NoWait` and replies read by `voiceread on`.
 
 ### `Read-ClaudeVoice`: listen once
 
@@ -153,7 +153,7 @@ Useful in your own scripts. It returns what you said, without the send word.
 
 ## 5. Voice chat in detail
 
-1. Type `cv`. You'll see **Listening...**
+1. Type `voicechat`. You'll see **Listening...**
 2. Speak your question. Short pauses are fine; it keeps listening.
 3. To send, either say **"send it"** at the end, or stay quiet for about 6 seconds.
 4. Claude's answer is shown and read aloud. CLIVoice doesn't listen while it's speaking, so it won't hear itself.
@@ -165,7 +165,7 @@ Useful in your own scripts. It returns what you said, without the send word.
 **About approvals:** voice chat runs Claude in print mode, where actions that would normally ask for your approval (like editing files or running commands) are refused. To allow file edits, start with:
 
 ```powershell
-cv -ClaudeArgs '--permission-mode','acceptEdits'
+voicechat -ClaudeArgs '--permission-mode','acceptEdits'
 ```
 
 Only allow what you're comfortable with Claude doing without asking.
@@ -174,26 +174,26 @@ Only allow what you're comfortable with Claude doing without asking.
 - Speak at a normal pace and avoid long "umm"s.
 - Use a headset or reduce background noise.
 - Train the recognizer: **Control Panel > Speech Recognition > Train your computer to better understand you**.
-- For long or technical prompts, `mic` inside `claude` is often more accurate.
+- For long or technical prompts, `voicetype` inside `claude` is often more accurate.
 
 ---
 
 ## 6. Read-aloud in normal Claude sessions
 
-`voice on` makes every Claude reply speak itself, while you keep typing as usual.
+`voiceread on` makes every Claude reply speak itself, while you keep typing as usual.
 
 ```powershell
-voice on
+voiceread on
 claude
 ```
 
 Restart any `claude` session that was already open so it picks up the change.
 
 - A new reply cuts off the previous one if it's still being read.
-- `hush` stops the current reply.
-- `voice off` pauses read-aloud. `voice on` resumes it.
+- `voicestop` stops the current reply.
+- `voiceread off` pauses read-aloud. `voiceread on` resumes it.
 
-### What `voice on` changes
+### What `voiceread on` changes
 
 It adds a *Stop hook* to your Claude Code settings file, `~/.claude/settings.json`, which runs after each reply. Specifically it:
 
@@ -203,10 +203,10 @@ It adds a *Stop hook* to your Claude Code settings file, `~/.claude/settings.jso
 4. Creates `~/.claude/voice-tts.on`, the on/off switch.
 
 To undo:
-- `voice uninstall` removes the hook entry and the script, keeping your other settings.
+- `voiceread uninstall` removes the hook entry and the script, keeping your other settings.
 - Or restore `settings.json.bak` by hand.
 
-If your `settings.json` has an error in it, `voice on` refuses to change it and tells you.
+If your `settings.json` has an error in it, `voiceread on` refuses to change it and tells you.
 
 ---
 
@@ -214,7 +214,7 @@ If your `settings.json` has an error in it, `voice on` refuses to change it and 
 
 - **Speech recognition and text-to-speech run on your PC**, using Windows' built-in speech engine. Your voice audio isn't sent anywhere by CLIVoice.
 - **The text of your prompts goes to Claude**, exactly as if you had typed it into `claude`.
-- `mic` uses Windows voice typing, which is covered by Microsoft's speech privacy settings (**Settings > Privacy & security > Speech**).
+- `voicetype` uses Windows voice typing, which is covered by Microsoft's speech privacy settings (**Settings > Privacy & security > Speech**).
 - CLIVoice needs no API keys or accounts of its own and collects no data.
 
 ---
@@ -225,16 +225,16 @@ If your `settings.json` has an error in it, `voice on` refuses to change it and 
 |---|---|
 | *"Speech recognition is not installed"* | Add a speech language in **Settings > Time & language > Speech**. English (United States) works best. |
 | *"Can't use the microphone"* | Check a mic is connected and turn on **Settings > Privacy & security > Microphone > Let desktop apps access your microphone**. |
-| *"Didn't catch that"* every time | Start speaking within about 6 seconds of **Listening...**, or use `cv -SilenceSec 10`. Check the right mic is the default in **Settings > System > Sound > Input**. |
-| Words recognized wrongly | Train the recognizer (see [tips](#5-voice-chat-in-detail)), use a headset, or use `mic` instead. |
+| *"Didn't catch that"* every time | Start speaking within about 6 seconds of **Listening...**, or use `voicechat -SilenceSec 10`. Check the right mic is the default in **Settings > System > Sound > Input**. |
+| Words recognized wrongly | Train the recognizer (see [tips](#5-voice-chat-in-detail)), use a headset, or use `voicetype` instead. |
 | *"Can't find the claude command"* | Install Claude Code, then open a new terminal. |
-| Claude says it can't edit files in `cv` | Start with `cv -ClaudeArgs '--permission-mode','acceptEdits'`. |
-| `voice on` but replies aren't read | Restart `claude`. Run `voice on` again (it's safe to repeat). In Claude Code, `/hooks` should list the Stop hook. |
-| *"Your Claude settings file has an error"* | Fix the JSON error in `~/.claude/settings.json`, then run `voice on` again. |
-| `mic` does nothing | Press **Win+H** yourself to check voice typing works on your PC. Click into the terminal first so it has focus. |
-| Typing `say "text".` gives a *Rate* error | Leave out the trailing period, or put it inside the quotes. |
+| Claude says it can't edit files in `voicechat` | Start with `voicechat -ClaudeArgs '--permission-mode','acceptEdits'`. |
+| `voiceread on` but replies aren't read | Restart `claude`. Run `voiceread on` again (it's safe to repeat). In Claude Code, `/hooks` should list the Stop hook. |
+| *"Your Claude settings file has an error"* | Fix the JSON error in `~/.claude/settings.json`, then run `voiceread on` again. |
+| `voicetype` does nothing | Press **Win+H** yourself to check voice typing works on your PC. Click into the terminal first so it has focus. |
+| Typing `voicesay "text".` gives a *Rate* error | Leave out the trailing period, or put it inside the quotes. |
 | *"running scripts is disabled"* | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` |
-| Speech won't stop | `hush`. In voice chat, press Ctrl+C. |
+| Speech won't stop | `voicestop`. In voice chat, press Ctrl+C. |
 
 Still stuck? Open an issue: https://github.com/divyekksoni/CLIVoice/issues
 
@@ -248,12 +248,14 @@ Still stuck? Open an issue: https://github.com/divyekksoni/CLIVoice/issues
 Update-Module CLIVoice
 ```
 
-Then open a new terminal. If you use `voice on`, run it once more to refresh the hook script.
+Then open a new terminal. If you use `voiceread on`, run it once more to refresh the hook script.
+
+**Coming from 0.1.0?** The short names changed in 0.2.0: `cv` is now `voicechat`, `mic` is `voicetype`, `voice` is `voiceread`, `say` is `voicesay` and `hush` is `voicestop`.
 
 **Uninstall:**
 
 ```powershell
-voice uninstall               # if you used voice on
+voiceread uninstall               # if you used voiceread on
 Uninstall-Module CLIVoice
 ```
 

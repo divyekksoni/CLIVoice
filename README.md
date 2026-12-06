@@ -10,11 +10,11 @@ Talk to the **Claude Code** CLI on Windows, and hear its replies read aloud.
 
 | Command | Short | What it does |
 |---|---|---|
-| `Start-ClaudeVoice` | `cv` | Hands-free voice chat. Speak, Claude answers, the answer is read aloud. Follow-up questions continue the same conversation. |
-| `Switch-VoiceTyping` | `mic` | Opens Windows voice typing (Win+H) so you can dictate into the terminal, even inside a normal `claude` session. Run again to close. |
-| `Set-ClaudeSpeech on` / `off` / `uninstall` | `voice` | Reads every reply aloud in normal `claude` sessions. |
-| `Out-ClaudeSpeech` | `say` | Reads any text aloud: `"hello" \| say` |
-| `Stop-ClaudeSpeech` | `hush` | Stops speaking right away. |
+| `Start-ClaudeVoice` | `voicechat` | Hands-free voice chat. Speak, Claude answers, the answer is read aloud. Follow-up questions continue the same conversation. |
+| `Switch-VoiceTyping` | `voicetype` | Opens Windows voice typing (Win+H) so you can dictate into the terminal, even inside a normal `claude` session. Run again to close. |
+| `Set-ClaudeSpeech on` / `off` / `uninstall` | `voiceread` | Reads every reply aloud in normal `claude` sessions. |
+| `Out-ClaudeSpeech` | `voicesay` | Reads any text aloud: `"hello" \| voicesay` |
+| `Stop-ClaudeSpeech` | `voicestop` | Stops speaking right away. |
 
 ## Requirements
 
@@ -37,23 +37,23 @@ Import-Module CLIVoice
 
 ## Using it
 
-**Voice chat:** type `cv`. Talk, then pause or say "send it". Say "exit voice" or press Ctrl+C to stop.
+**Voice chat:** type `voicechat`. Talk, then pause or say "send it". Say "exit voice" or press Ctrl+C to stop.
 
 Voice chat runs Claude in print mode, where actions that need your approval (like editing files) are refused. To allow file edits:
 
 ```powershell
-cv -ClaudeArgs '--permission-mode','acceptEdits'
+voicechat -ClaudeArgs '--permission-mode','acceptEdits'
 ```
 
-Other Claude Code options can be passed the same way, e.g. `cv -ClaudeArgs '--model','sonnet'`.
+Other Claude Code options can be passed the same way, e.g. `voicechat -ClaudeArgs '--model','sonnet'`.
 
-**Dictation:** type `mic` and speak; your words are typed into the terminal.
+**Dictation:** type `voicetype` and speak; your words are typed into the terminal.
 
-**Read replies aloud:** type `voice on`, then restart `claude`. Type `hush` to stop the current reply, `voice off` to pause read-aloud.
+**Read replies aloud:** type `voiceread on`, then restart `claude`. Type `voicestop` to stop the current reply, `voiceread off` to pause read-aloud.
 
-## What `voice on` changes
+## What `voiceread on` changes
 
-`voice on` adds a *Stop hook* to your Claude Code settings file, `~/.claude/settings.json`, which runs after each reply. Specifically it:
+`voiceread on` adds a *Stop hook* to your Claude Code settings file, `~/.claude/settings.json`, which runs after each reply. Specifically it:
 
 1. Saves a copy of your current settings as `~/.claude/settings.json.bak`.
 2. Writes a small script, `~/.claude/claudevoice-hook.ps1`.
@@ -62,11 +62,11 @@ Other Claude Code options can be passed the same way, e.g. `cv -ClaudeArgs '--mo
 
 To undo it:
 
-- `voice off` pauses read-aloud. The hook stays but does nothing.
-- `voice uninstall` removes the hook entry and the script. Your other settings are kept.
+- `voiceread off` pauses read-aloud. The hook stays but does nothing.
+- `voiceread uninstall` removes the hook entry and the script. Your other settings are kept.
 - You can also restore `settings.json.bak` by hand.
 
-If `settings.json` has an error in it, `voice on` refuses to change it.
+If `settings.json` has an error in it, `voiceread on` refuses to change it.
 
 ## License
 

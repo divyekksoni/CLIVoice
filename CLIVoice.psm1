@@ -4,12 +4,12 @@
   An independent community project; not made or endorsed by Anthropic.
 
   Commands (aliases in brackets):
-    Start-ClaudeVoice  [cv]     Hands-free chat: speak -> Claude answers -> answer is read aloud.
-    Switch-VoiceTyping [mic]    Toggles Windows voice typing (Win+H) so you can dictate into the terminal.
-    Set-ClaudeSpeech   [voice]  `voice on` / `voice off` - read every reply aloud in normal `claude` sessions.
-                                `voice uninstall` removes the hook from settings.json entirely.
-    Out-ClaudeSpeech   [say]    Speak any text:  "hello" | say
-    Stop-ClaudeSpeech  [hush]   Stop talking right now.
+    Start-ClaudeVoice  [voicechat]  Hands-free chat: speak -> Claude answers -> answer is read aloud.
+    Switch-VoiceTyping [voicetype]  Toggles Windows voice typing (Win+H) so you can dictate into the terminal.
+    Set-ClaudeSpeech   [voiceread]  `voiceread on` / `voiceread off` - read every reply aloud in normal `claude` sessions.
+                                    `voiceread uninstall` removes the hook from settings.json entirely.
+    Out-ClaudeSpeech   [voicesay]   Speak any text:  "hello" | voicesay
+    Stop-ClaudeSpeech  [voicestop]  Stop talking right now.
 
   Speech uses System.Speech, which ships only with Windows PowerShell 5.1, so speech work
   always runs in powershell.exe. The module itself works in both PowerShell 5.1 and 7+.
@@ -147,8 +147,8 @@ while (`$true) {
 function Start-ClaudeVoice {
     <#
       Voice conversation with Claude. Each turn: listen -> `claude -p` (same session) -> print + speak.
-      Pass extra CLI flags with -ClaudeArgs, e.g.  cv -ClaudeArgs '--model','sonnet'
-      Print mode denies tools that need approval; allow edits with  cv -ClaudeArgs '--permission-mode','acceptEdits'
+      Pass extra CLI flags with -ClaudeArgs, e.g.  voicechat -ClaudeArgs '--model','sonnet'
+      Print mode denies tools that need approval; allow edits with  voicechat -ClaudeArgs '--permission-mode','acceptEdits'
     #>
     [CmdletBinding()]
     param(
@@ -221,7 +221,7 @@ function Get-ClaudeHookScript {
     # A standalone script for the Stop hook: no module import, so it is fast, works whichever
     # PowerShell edition installed the module, and survives module updates.
     $template = @'
-# Written by the CLIVoice PowerShell module (`voice on`). Claude Code runs it after each reply.
+# Written by the CLIVoice PowerShell module (`voiceread on`). Claude Code runs it after each reply.
 param([string]$SpeakFile)
 $ErrorActionPreference = 'Stop'
 $pidFile = Join-Path $env:TEMP 'claudevoice-speaker.pid'
@@ -237,7 +237,7 @@ if ($SpeakFile) {
     return
 }
 
-if (-not (Test-Path -LiteralPath '__FLAG__')) { return }    # `voice off`
+if (-not (Test-Path -LiteralPath '__FLAG__')) { return }    # `voiceread off`
 
 function ConvertTo-SpeechText {
 __CONVERT__
@@ -341,12 +341,12 @@ function Set-ClaudeSpeech {
         'on' {
             Install-ClaudeSpeakHook
             New-Item -ItemType File -Force $script:TtsFlag | Out-Null
-            Write-Host "Claude's replies will be read aloud. Type hush to stop the current one, or voice off to turn this off." -ForegroundColor Cyan
+            Write-Host "Claude's replies will be read aloud. Type voicestop to stop the current one, or voiceread off to turn this off." -ForegroundColor Cyan
         }
         'off' {
             Remove-Item $script:TtsFlag -ErrorAction SilentlyContinue
             Stop-ClaudeSpeech
-            Write-Host 'Read-aloud is off. Type voice on to turn it back on, or voice uninstall to remove it from your Claude settings.' -ForegroundColor Cyan
+            Write-Host 'Read-aloud is off. Type voiceread on to turn it back on, or voiceread uninstall to remove it from your Claude settings.' -ForegroundColor Cyan
         }
         'uninstall' {
             Stop-ClaudeSpeech
@@ -357,12 +357,12 @@ function Set-ClaudeSpeech {
 
 # ---------------------------------------------------------------- exports
 
-Set-Alias cv    Start-ClaudeVoice
-Set-Alias mic   Switch-VoiceTyping
-Set-Alias voice Set-ClaudeSpeech
-Set-Alias say   Out-ClaudeSpeech
-Set-Alias hush  Stop-ClaudeSpeech
+Set-Alias voicechat Start-ClaudeVoice
+Set-Alias voicetype Switch-VoiceTyping
+Set-Alias voiceread Set-ClaudeSpeech
+Set-Alias voicesay  Out-ClaudeSpeech
+Set-Alias voicestop Stop-ClaudeSpeech
 
 Export-ModuleMember -Function Start-ClaudeVoice, Read-ClaudeVoice, Switch-VoiceTyping, Set-ClaudeSpeech,
     Out-ClaudeSpeech, Stop-ClaudeSpeech, Install-ClaudeSpeakHook, Uninstall-ClaudeSpeakHook `
-    -Alias cv, mic, voice, say, hush
+    -Alias voicechat, voicetype, voiceread, voicesay, voicestop
