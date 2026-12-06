@@ -1,0 +1,14 @@
+# Never commit personal Claude data, secrets or local files
+.claude/
+CLAUDE.md
+settings*.json
+*.bak
+*.jsonl
+*.log
+.env
+.env.*
+*.pfx
+*.key
+voice-tts.on
+clivoice-*.txt
+claudevoice-*
