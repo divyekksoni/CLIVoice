@@ -12,7 +12,7 @@
 RootModule = 'CLIVoice.psm1'
 
 # Version number of this module.
-ModuleVersion = '0.2.0'
+ModuleVersion = '0.3.0'
 
 # Supported PSEditions
 CompatiblePSEditions = 'Desktop', 'Core'
@@ -30,7 +30,7 @@ CompanyName = 'Divyek Soni'
 Copyright = '(c) 2026 Divyek Soni. MIT License.'
 
 # Description of the functionality provided by this module
-Description = 'Voice for the Claude Code CLI on Windows: talk to Claude hands-free, dictate into the terminal, and hear replies read aloud. Works with Claude Code; an independent project, not made or endorsed by Anthropic.'
+Description = 'Voice for the Claude Code CLI on Windows: talk to Claude hands-free, dictate into the terminal, and hear replies read aloud. After installing, type voicehelp to get started. Works with Claude Code; an independent project, not made or endorsed by Anthropic.'
 
 # Minimum version of the Windows PowerShell engine required by this module
 PowerShellVersion = '5.1'
@@ -71,7 +71,8 @@ PowerShellVersion = '5.1'
 # Functions to export from this module, for best performance, do not use wildcards and do not delete the entry, use an empty array if there are no functions to export.
 FunctionsToExport = 'Start-ClaudeVoice', 'Read-ClaudeVoice', 'Switch-VoiceTyping', 
                'Set-ClaudeSpeech', 'Out-ClaudeSpeech', 'Stop-ClaudeSpeech', 
-               'Install-ClaudeSpeakHook', 'Uninstall-ClaudeSpeakHook'
+               'Install-ClaudeSpeakHook', 'Uninstall-ClaudeSpeakHook', 
+               'Show-ClaudeVoiceHelp'
 
 # Cmdlets to export from this module, for best performance, do not use wildcards and do not delete the entry, use an empty array if there are no cmdlets to export.
 CmdletsToExport = @()
@@ -80,7 +81,7 @@ CmdletsToExport = @()
 # VariablesToExport = @()
 
 # Aliases to export from this module, for best performance, do not use wildcards and do not delete the entry, use an empty array if there are no aliases to export.
-AliasesToExport = 'voicechat', 'voicetype', 'voiceread', 'voicesay', 'voicestop'
+AliasesToExport = 'voicechat', 'voicetype', 'voiceread', 'voicesay', 'voicestop', 'voicehelp'
 
 # DSC resources to export from this module
 # DscResourcesToExport = @()
@@ -109,7 +110,7 @@ PrivateData = @{
         # IconUri = ''
 
         # ReleaseNotes of this module
-        ReleaseNotes = '0.2.0: Easier command names - voicechat, voicetype, voiceread, voicesay, voicestop (replace cv, mic, voice, say, hush). Added a user manual: https://github.com/divyekksoni/CLIVoice/blob/main/MANUAL.md'
+        ReleaseNotes = '0.3.0: New voicehelp command opens a clickable help window; a short getting-started guide shows the first time the module loads. 0.2.0: Easier command names (voicechat, voicetype, voiceread, voicesay, voicestop).'
 
         # Prerelease string of this module
         # Prerelease = ''

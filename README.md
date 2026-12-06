@@ -15,6 +15,7 @@ Talk to the **Claude Code** CLI on Windows, and hear its replies read aloud.
 | `Set-ClaudeSpeech on` / `off` / `uninstall` | `voiceread` | Reads every reply aloud in normal `claude` sessions. |
 | `Out-ClaudeSpeech` | `voicesay` | Reads any text aloud: `"hello" \| voicesay` |
 | `Stop-ClaudeSpeech` | `voicestop` | Stops speaking right away. |
+| `Show-ClaudeVoiceHelp` | `voicehelp` | Opens a small help window: click a command to run it. `voicehelp -Text` prints help in the terminal. |
 
 ## Requirements
 
@@ -36,6 +37,8 @@ Import-Module CLIVoice
 ```
 
 ## Using it
+
+**New here?** Type `voicehelp`. A small window opens with every command; click one to run it. The first time the module loads, a short getting-started guide also appears in the terminal.
 
 **Voice chat:** type `voicechat`. Talk, then pause or say "send it". Say "exit voice" or press Ctrl+C to stop.
 

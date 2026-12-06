@@ -62,6 +62,7 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 Try these four commands in order:
 
 ```powershell
+voicehelp                               # 0. clickable help window
 "Hello, CLIVoice is working" | voicesay      # 1. you hear this
 Read-ClaudeVoice                        # 2. speak a sentence, end with "send it"
 voicechat                                      # 3. voice chat with Claude
@@ -82,6 +83,16 @@ Important: anything in quotes that you're told to *say* to CLIVoice means **spea
 | `Out-ClaudeSpeech` | `voicesay` | Reads any text aloud |
 | `Stop-ClaudeSpeech` | `voicestop` | Stops speaking right away |
 | `Read-ClaudeVoice` | | Listens once and returns what you said as text |
+| `Show-ClaudeVoiceHelp` | `voicehelp` | Opens a clickable help window |
+
+### `voicehelp`: help window
+
+```powershell
+voicehelp         # small window: click a command to run it in your terminal
+voicehelp -Text   # print the same help in the terminal
+```
+
+The window lists every command with a one-line explanation, plus a button that opens this manual. The first time CLIVoice loads (and after each update), a short getting-started guide is also printed in the terminal.
 
 ### `voicechat`: voice chat
 

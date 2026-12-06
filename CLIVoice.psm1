@@ -355,6 +355,103 @@ function Set-ClaudeSpeech {
     }
 }
 
+# ---------------------------------------------------------------- 4) help: welcome text + clickable help window
+
+$script:ManualUrl = 'https://github.com/divyekksoni/CLIVoice/blob/main/MANUAL.md'
+$script:Version   = try { (Import-PowerShellDataFile (Join-Path $PSScriptRoot 'CLIVoice.psd1')).ModuleVersion } catch { '' }
+
+function Write-ClaudeVoiceWelcome {
+    $v = $script:Version
+    Write-Host ''
+    Write-Host "  CLIVoice $v is ready - talk to Claude Code with your voice." -ForegroundColor Cyan
+    Write-Host ''
+    $rows = @(
+        @('voicechat',        'Talk to Claude hands-free (say "exit voice" to stop)'),
+        @('voicetype',        'Type by speaking, in any window (same as Win+H)'),
+        @('voiceread on',     'Read every Claude reply aloud (voiceread off to stop)'),
+        @('voicesay "hello"', 'Read any text aloud'),
+        @('voicestop',        'Stop speaking')
+    )
+    foreach ($r in $rows) {
+        Write-Host ('    {0,-18}' -f $r[0]) -ForegroundColor Yellow -NoNewline
+        Write-Host $r[1]
+    }
+    Write-Host ''
+    Write-Host '  Type ' -NoNewline; Write-Host 'voicehelp' -ForegroundColor Yellow -NoNewline
+    Write-Host ' for a clickable help window. Manual: ' -NoNewline; Write-Host $script:ManualUrl -ForegroundColor DarkCyan
+    Write-Host ''
+}
+
+function Show-ClaudeVoiceHelp {
+    <#
+      Opens a small help window. Click a command to run it in this terminal.
+      voicehelp -Text prints the same help in the terminal instead.
+    #>
+    [CmdletBinding()]
+    param([switch]$Text)
+    if ($Text) { Write-ClaudeVoiceWelcome; return }
+    try { Add-Type -AssemblyName System.Windows.Forms, System.Drawing -ErrorAction Stop }
+    catch { Write-ClaudeVoiceWelcome; return }
+
+    [System.Windows.Forms.Application]::EnableVisualStyles()
+    $form = New-Object System.Windows.Forms.Form
+    $form.Text = 'CLIVoice - quick help'
+    $form.FormBorderStyle = 'FixedDialog'; $form.MaximizeBox = $false; $form.MinimizeBox = $false
+    $form.StartPosition = 'CenterScreen'; $form.TopMost = $true; $form.ShowInTaskbar = $true
+    $form.AutoScaleMode = 'Dpi'; $form.AutoSize = $true; $form.AutoSizeMode = 'GrowAndShrink'
+    $form.Font = New-Object System.Drawing.Font('Segoe UI', 10)
+    $form.Padding = New-Object System.Windows.Forms.Padding(14)
+    $form.Add_Shown({ $this.Activate() })
+
+    $grid = New-Object System.Windows.Forms.TableLayoutPanel
+    $grid.ColumnCount = 2; $grid.AutoSize = $true; $grid.AutoSizeMode = 'GrowAndShrink'
+    $grid.Location = New-Object System.Drawing.Point(14, 14)
+    $form.Controls.Add($grid)
+
+    $head = New-Object System.Windows.Forms.Label
+    $head.Text = "Talk to Claude Code with your voice.`nClick a command to run it in your terminal."
+    $head.AutoSize = $true; $head.Margin = New-Object System.Windows.Forms.Padding(3, 0, 3, 12)
+    $grid.Controls.Add($head, 0, 0); $grid.SetColumnSpan($head, 2)
+
+    $rows = @(
+        @('voicechat',        'voicechat',     'Talk to Claude hands-free. Pause or say "send it" to send; say "exit voice" to stop.'),
+        @('voicetype',        'voicetype',     'Type by speaking into any window (same as Win+H). Run again to close.'),
+        @('voiceread on',     'voiceread on',  'Read every Claude reply aloud in normal claude sessions. Restart claude after.'),
+        @('voiceread off',    'voiceread off', 'Stop reading replies aloud.'),
+        @('voicesay "hello"', 'voicesay',      'Test your speakers. In the terminal: "any text" | voicesay'),
+        @('voicestop',        'voicestop',     'Stop speaking right now.'),
+        @('Open manual',      'manual',        'Setup, tips and troubleshooting (opens your browser).')
+    )
+    $row = 1
+    foreach ($r in $rows) {
+        $b = New-Object System.Windows.Forms.Button
+        $b.Text = $r[0]; $b.Tag = $r[1]; $b.AutoSize = $true
+        $b.MinimumSize = New-Object System.Drawing.Size(150, 34)
+        $b.Font = New-Object System.Drawing.Font('Consolas', 10)
+        $b.Add_Click({ $f = $this.FindForm(); $f.Tag = $this.Tag; $f.Close() })
+        $l = New-Object System.Windows.Forms.Label
+        $l.Text = $r[2]; $l.AutoSize = $true; $l.Anchor = 'Left'
+        $l.MaximumSize = New-Object System.Drawing.Size(430, 0)
+        $grid.Controls.Add($b, 0, $row); $grid.Controls.Add($l, 1, $row); $row++
+    }
+
+    [void]$form.ShowDialog()
+    $choice = $form.Tag
+    $form.Dispose()
+    if (-not $choice) { return }
+
+    if ($choice -ne 'manual') { Write-Host "> $choice" -ForegroundColor DarkGray }   # so people learn the command
+    switch ($choice) {
+        'voicechat'     { Start-ClaudeVoice }
+        'voicetype'     { Start-Sleep -Milliseconds 400; Switch-VoiceTyping }    # let focus return to the terminal
+        'voiceread on'  { Set-ClaudeSpeech on }
+        'voiceread off' { Set-ClaudeSpeech off }
+        'voicesay'      { 'Hello! CLIVoice is working.' | Out-ClaudeSpeech }
+        'voicestop'     { Stop-ClaudeSpeech }
+        'manual'        { Start-Process $script:ManualUrl }
+    }
+}
+
 # ---------------------------------------------------------------- exports
 
 Set-Alias voicechat Start-ClaudeVoice
@@ -362,7 +459,22 @@ Set-Alias voicetype Switch-VoiceTyping
 Set-Alias voiceread Set-ClaudeSpeech
 Set-Alias voicesay  Out-ClaudeSpeech
 Set-Alias voicestop Stop-ClaudeSpeech
+Set-Alias voicehelp Show-ClaudeVoiceHelp
 
 Export-ModuleMember -Function Start-ClaudeVoice, Read-ClaudeVoice, Switch-VoiceTyping, Set-ClaudeSpeech,
-    Out-ClaudeSpeech, Stop-ClaudeSpeech, Install-ClaudeSpeakHook, Uninstall-ClaudeSpeakHook `
-    -Alias voicechat, voicetype, voiceread, voicesay, voicestop
+    Out-ClaudeSpeech, Stop-ClaudeSpeech, Install-ClaudeSpeakHook, Uninstall-ClaudeSpeakHook, Show-ClaudeVoiceHelp `
+    -Alias voicechat, voicetype, voiceread, voicesay, voicestop, voicehelp
+
+# First load of each new version in an interactive terminal: show how to get started (once).
+try {
+    $interactive = [Environment]::UserInteractive -and $Host.Name -eq 'ConsoleHost' -and
+                   -not ([Environment]::GetCommandLineArgs() -match '^-noni')
+    $seenFile = Join-Path $script:StateDir 'clivoice-welcome.txt'
+    $seen = if (Test-Path -LiteralPath $seenFile) { Get-Content -LiteralPath $seenFile -TotalCount 1 }
+    $ver = "$script:Version"
+    if ($interactive -and $seen -ne $ver) {
+        Write-ClaudeVoiceWelcome
+        New-Item -ItemType Directory -Force $script:StateDir | Out-Null
+        Set-Content -LiteralPath $seenFile -Value $ver
+    }
+} catch { }
